@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gizli Söhbət">
+<meta name="theme-color" content="#0a0a0c">
+<title>Gizli Söhbət 🔐</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0a0a0c;--surface:#131316;--surface2:#1a1a1e;
+  --border:rgba(255,255,255,0.06);--border2:rgba(255,255,255,0.11);
+  --accent:#6c5ce7;--text:#eeeef0;--muted:#6b6b7a;
+  --green:#00d68f;--red:#ff4757;
+  --mine-bg:#6c5ce7;--other-bg:#1e1e24;
+}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;overflow:hidden}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column;max-width:480px;margin:0 auto;position:relative}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;transition:opacity .25s,transform .25s}
+.screen.hidden{opacity:0;pointer-events:none;transform:translateY(14px)}
+
+#s-login{align-items:center;justify-content:center;padding:1.75rem 1.5rem;gap:1.1rem;overflow-y:auto}
+.brand{display:flex;flex-direction:column;align-items:center;gap:.65rem}
+.brand-icon{width:76px;height:76px;border-radius:24px;background:linear-gradient(135deg,#6c5ce7,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:34px;box-shadow:0 8px 36px rgba(108,92,231,.4)}
+.brand-name{font-size:27px;font-weight:700;letter-spacing:-.6px}
+.brand-sub{font-size:12.5px;color:var(--muted);text-align:center;line-height:1.5}
+.e2e-badge{display:flex;align-items:center;gap:6px;background:rgba(0,214,143,.08);border:1px solid rgba(0,214,143,.22);border-radius:20px;padding:5px 14px;font-size:12px;color:var(--green)}
+.field{width:100%;display:flex;flex-direction:column;gap:.38rem}
+.flabel{font-size:11px;color:var(--muted);letter-spacing:.6px;text-transform:uppercase}
+.finput{width:100%;padding:13px 15px;background:var(--surface2);border:1.5px solid var(--border2);border-radius:14px;color:var(--text);font-size:16px;outline:none;transition:border .2s,box-shadow .2s;-webkit-appearance:none}
+.finput:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(108,92,231,.15)}
+.finput::placeholder{color:var(--muted)}
+.finput.shake{animation:shake .35s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.info-card{width:100%;background:var(--surface2);border:1px solid var(--border2);border-radius:14px;padding:.95rem 1rem;display:flex;gap:10px}
+.info-card .ico{font-size:17px;flex-shrink:0;margin-top:1px}
+.info-card p{font-size:12px;color:var(--muted);line-height:1.65}
+.info-card b{color:var(--text)}
+.btn{width:100%;padding:14px;background:var(--accent);border:none;border-radius:14px;color:white;font-size:16px;font-weight:600;cursor:pointer;transition:opacity .2s,transform .1s;box-shadow:0 4px 18px rgba(108,92,231,.32)}
+.btn:hover{opacity:.91}.btn:active{transform:scale(.98)}.btn:disabled{opacity:.42;cursor:default;box-shadow:none}
+#err-msg{font-size:12px;color:var(--red);text-align:center;min-height:16px}
+
+#s-chat{display:flex}
+.topbar{padding:.85rem 1rem;background:var(--surface);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:10px;flex-shrink:0}
+.back{background:none;border:none;color:var(--muted);cursor:pointer;font-size:20px;padding:5px 8px;border-radius:10px;line-height:1}
+.back:hover{background:var(--surface2);color:var(--text)}
+.room-av{width:36px;height:36px;border-radius:50%;background:linear-gradient(135deg,var(--accent),#a78bfa);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.room-info{flex:1;min-width:0}
+.room-nm{font-weight:600;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.room-st{font-size:11px;display:flex;align-items:center;gap:4px;margin-top:1px}
+.dot{width:6px;height:6px;border-radius:50%;background:var(--muted);transition:background .3s}
+.dot.on{background:var(--green)}
+.enc-tag{background:rgba(0,214,143,.08);color:var(--green);font-size:10.5px;padding:3px 9px;border-radius:20px;border:1px solid rgba(0,214,143,.2);white-space:nowrap;flex-shrink:0}
+#msglist{flex:1;overflow-y:auto;padding:.85rem;display:flex;flex-direction:column;gap:5px;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+#msglist::-webkit-scrollbar{width:0}
+.mwrap{display:flex;flex-direction:column}
+.mwrap.me{align-self:flex-end;align-items:flex-end;max-width:82%}
+.mwrap.them{align-self:flex-start;align-items:flex-start;max-width:82%}
+.msender{font-size:11px;color:var(--accent);margin-bottom:2px;padding:0 4px;font-weight:500}
+.mbubble{padding:9px 13px;border-radius:18px;font-size:15px;line-height:1.5;word-break:break-word}
+.me .mbubble{background:var(--mine-bg);color:white;border-bottom-right-radius:4px}
+.them .mbubble{background:var(--other-bg);color:var(--text);border-bottom-left-radius:4px}
+.mtime{font-size:10px;color:var(--muted);margin-top:2px;padding:0 4px;display:flex;align-items:center;gap:3px}
+.sysmsg{align-self:center;font-size:11px;color:var(--muted);background:rgba(255,255,255,.04);padding:4px 13px;border-radius:20px;margin:3px 0;text-align:center}
+#typing{padding:0 .85rem .35rem;font-size:12px;color:var(--muted);min-height:18px}
+.tdots span{display:inline-block;animation:tdot .9s ease infinite}
+.tdots span:nth-child(2){animation-delay:.15s}
+.tdots span:nth-child(3){animation-delay:.3s}
+@keyframes tdot{0%,60%,100%{transform:translateY(0)}30%{transform:translateY(-3px)}}
+.inputbar{padding:.6rem .85rem env(safe-area-inset-bottom,.6rem);background:var(--surface);border-top:1px solid var(--border);display:flex;align-items:flex-end;gap:8px;flex-shrink:0}
+#txtin{flex:1;background:var(--surface2);border:1.5px solid var(--border2);border-radius:22px;padding:10px 15px;color:var(--text);font-size:15px;outline:none;resize:none;max-height:110px;line-height:1.45;font-family:inherit;transition:border .2s;-webkit-appearance:none}
+#txtin:focus{border-color:rgba(108,92,231,.5)}
+#txtin::placeholder{color:var(--muted)}
+.sndbtn{width:43px;height:43px;border-radius:50%;background:var(--accent);border:none;cursor:pointer;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:transform .1s,opacity .2s;box-shadow:0 2px 12px rgba(108,92,231,.35)}
+.sndbtn:active{transform:scale(.9)}
+.sndbtn svg{width:17px;height:17px;fill:white;transform:translateX(1px)}
+.spinner{display:inline-block;width:15px;height:15px;border:2px solid rgba(255,255,255,.3);border-top-color:white;border-radius:50%;animation:spin .6s linear infinite;vertical-align:middle;margin-left:6px}
+@keyframes spin{to{transform:rotate(360deg)}}
+</style>
+</head>
+<body>
+<div id="app">
+
+<div class="screen" id="s-login">
+  <div class="brand">
+    <div class="brand-icon">🔐</div>
+    <div class="brand-name">Gizli Söhbət</div>
+    <div class="brand-sub">Real-vaxt, uçdan-uca şifrəli mesajlaşma</div>
+  </div>
+  <div class="e2e-badge">✦ AES-256-GCM · Firebase heç nə oxuya bilməz</div>
+  
+  <div class="field">
+    <div class="flabel">Adınız</div>
+    <input class="finput" type="text" id="inp-name" placeholder="Adınızı daxil edin" maxlength="20" autocomplete="off">
+  </div>
+  <div class="field">
+    <div class="flabel">Otaq Şifrəsi</div>
+    <input class="finput" type="password" id="inp-pass" placeholder="İkinizdə eyni şifrə" maxlength="60" autocomplete="off">
+  </div>
+  <div class="info-card">
+    <div class="ico">🛡️</div>
+    <p><b>Necə qorunursunuz?</b><br>
+    Mesajlar göndərilməzdən əvvəl <b>AES-256-GCM</b> ilə şifrələnir. Açar yalnız cihazınızda qalır — Firebase-ə yalnız oxunmaz şifrəli mətn gedir.</p>
+  </div>
+  <div id="err-msg"></div>
+  <button class="btn" id="enter-btn" onclick="doEnter()">Daxil ol →</button>
+</div>
+
+<div class="screen hidden" id="s-chat">
+  <div class="topbar">
+    <button class="back" onclick="doLeave()">←</button>
+    <div class="room-av">💬</div>
+    <div class="room-info">
+      <div class="room-nm" id="hdr-room">—</div>
+      <div class="room-st"><div class="dot" id="cdot"></div><span id="clbl" style="color:var(--muted)">Qoşulur...</span></div>
+    </div>
+    <div class="enc-tag">🔐 E2E Şifrəli</div>
+  </div>
+  <div id="msglist"></div>
+  <div id="typing"></div>
+  <div class="inputbar">
+    <textarea id="txtin" rows="1" placeholder="Şifrəli mesaj yazın..."
+      onkeydown="onKey(event)" oninput="onInput(this)"></textarea>
+    <button class="sndbtn" onclick="doSend()">
+      <svg viewBox="0 0 24 24"><path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+    </button>
+  </div>
+</div>
+
+</div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-database-compat.js"></script>
+
+<script>
+/* ── Sabit Firebase Konfiqurasiyası ── */
+const myFirebaseConfig = {
+  "apiKey": "AIzaSyBHm_loY2wY96sNl_x83ExY6JZguLCRtrc",
+  "authDomain": "meshaz-11c9e.firebaseapp.com",
+  "databaseURL": "https://meshaz-11c9e-default-rtdb.firebaseio.com",
+  "projectId": "meshaz-11c9e",
+  "storageBucket": "meshaz-11c9e.firebasestorage.app",
+  "messagingSenderId": "391273586701",
+  "appId": "1:391273586701:web:20592a0e67dc8ca13e3544"
+};
+
+/* ── AES-256-GCM ── */
+async function deriveKey(password, salt) {
+  const enc = new TextEncoder();
+  const raw = await crypto.subtle.importKey('raw', enc.encode(password), {name:'PBKDF2'}, false, ['deriveKey']);
+  return crypto.subtle.deriveKey(
+    {name:'PBKDF2', salt:enc.encode('gs2_'+salt), iterations:210000, hash:'SHA-256'},
+    raw, {name:'AES-GCM', length:256}, false, ['encrypt','decrypt']
+  );
+}
+async function encryptMsg(key, text) {
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM', iv}, key, new TextEncoder().encode(text));
+  const buf = new Uint8Array(12 + ct.byteLength);
+  buf.set(iv); buf.set(new Uint8Array(ct), 12);
+  return btoa(String.fromCharCode(...buf));
+}
+async function decryptMsg(key, b64) {
+  try {
+    const buf = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
+    const plain = await crypto.subtle.decrypt({name:'AES-GCM', iv:buf.slice(0,12)}, key, buf.slice(12));
+    return new TextDecoder().decode(plain);
+  } catch { return '🔒 [şifrə uyğun deyil]'; }
+}
+
+/* ── State ── */
+var db, cryptoKey, myName, roomPath, typRef, typTimer, fbApp;
+
+function roomId(pass) {
+  var h = 5381;
+  for (var i = 0; i < pass.length; i++) h = ((h << 5) + h) + pass.charCodeAt(i) | 0;
+  return 'r' + Math.abs(h).toString(36);
+}
+function ts() {
+  var d = new Date();
+  return d.getHours().toString().padStart(2,'0') + ':' + d.getMinutes().toString().padStart(2,'0');
+}
+function $i(id) { return document.getElementById(id); }
+function setErr(m) { $i('err-msg').textContent = m; }
+function shake(id) {
+  var el = $i(id);
+  el.classList.remove('shake');
+  void el.offsetWidth;
+  el.classList.add('shake');
+}
+function switchScreen(to) {
+  ['s-login','s-chat'].forEach(function(id) {
+    var el = $i(id);
+    if (id === to) { el.classList.remove('hidden'); el.style.display = 'flex'; }
+    else { el.classList.add('hidden'); setTimeout(function(){ if(el.classList.contains('hidden')) el.style.display='none'; }, 260); }
+  });
+}
+function appendMsg(who, text, time, mine) {
+  var list = $i('msglist');
+  var atBot = list.scrollHeight - list.scrollTop <= list.clientHeight + 120;
+  var wrap = document.createElement('div');
+  wrap.className = 'mwrap ' + (mine ? 'me' : 'them');
+  if (!mine) {
+    var s = document.createElement('div'); s.className = 'msender'; s.textContent = who;
+    wrap.appendChild(s);
+  }
+  var b = document.createElement('div'); b.className = 'mbubble'; b.textContent = text;
+  wrap.appendChild(b);
+  var t = document.createElement('div'); t.className = 'mtime';
+  t.innerHTML = '<span style="opacity:.4;font-size:9px">🔒</span>' + time;
+  wrap.appendChild(t);
+  list.appendChild(wrap);
+  if (atBot) list.scrollTop = list.scrollHeight;
+}
+function appendSys(txt) {
+  var list = $i('msglist');
+  var el = document.createElement('div'); el.className = 'sysmsg'; el.textContent = txt;
+  list.appendChild(el); list.scrollTop = list.scrollHeight;
+}
+
+/* ── doEnter ── */
+async function doEnter() {
+  setErr('');
+  var name   = $i('inp-name').value.trim();
+  var pass   = $i('inp-pass').value.trim();
+
+  if (!name) { setErr('Ad boş ola bilməz'); shake('inp-name'); return; }
+  if (!pass) { setErr('Otaq şifrəsi boş ola bilməz'); shake('inp-pass'); return; }
+
+  // JSON daxil etməyə ehtiyac qalmır, birbaşa koddakı obyektdən oxuyur
+  var cfg = myFirebaseConfig;
+
+  var btn = $i('enter-btn');
+  btn.disabled = true;
+  btn.innerHTML = 'Qoşulur<span class="spinner"></span>';
+
+  try {
+    if (fbApp) { try { await fbApp.delete(); } catch(e) {} }
+    fbApp = firebase.initializeApp(cfg, 'gc_' + Date.now());
+    db = fbApp.database();
+    myName = name;
+    roomPath = roomId(pass);
+    cryptoKey = await deriveKey(pass, roomPath);
+
+    $i('hdr-room').textContent = '# ' + pass.substring(0,16) + (pass.length > 16 ? '…' : '');
+    switchScreen('s-chat');
+
+    typRef = db.ref(roomPath + '/typ/' + myName);
+    await db.ref(roomPath + '/onl/' + myName).set(true);
+
+    // connection status
+    db.ref('.info/connected').on('value', function(snap) {
+      var on = snap.val();
+      $i('cdot').className = 'dot' + (on ? ' on' : '');
+      $i('clbl').textContent = on ? 'Bağlı' : 'Kəsildi';
+      $i('clbl').style.color = on ? 'var(--green)' : 'var(--muted)';
+    });
+
+    // receive messages
+    db.ref(roomPath + '/msgs').on('child_added', async function(snap) {
+      var d = snap.val(); if (!d) return;
+      if (d.sys) { appendSys(d.txt); return; }
+      var plain = await decryptMsg(cryptoKey, d.e);
+      appendMsg(d.w, plain, d.t, d.w === myName);
+    });
+
+    // typing
+    db.ref(roomPath + '/typ').on('value', function(snap) {
+      var data = snap.val() || {};
+      var others = Object.keys(data).filter(function(k){ return k !== myName && data[k]; });
+      $i('typing').innerHTML = others.length
+        ? others[0] + ' yazır <span class="tdots"><span>·</span><span>·</span><span>·</span></span>' : '';
+    });
+
+    await db.ref(roomPath + '/msgs').push({sys:true, txt: myName + ' qoşuldu 🔐', t: ts()});
+
+  } catch(e) {
+    setErr('Xəta: ' + e.message);
+    btn.disabled = false; btn.textContent = 'Daxil ol →';
+  }
+}
+
+/* ── doSend ── */
+async function doSend() {
+  var inp = $i('txtin');
+  var text = inp.value.trim();
+  if (!text || !db) return;
+  var encrypted = await encryptMsg(cryptoKey, text);
+  await db.ref(roomPath + '/msgs').push({w: myName, e: encrypted, t: ts()});
+  if (typRef) await typRef.set(false);
+  inp.value = ''; inp.style.height = 'auto';
+}
+
+/* ── doLeave ── */
+async function doLeave() {
+  if (db && roomPath) {
+    try {
+      await db.ref(roomPath + '/msgs').push({sys:true, txt: myName + ' ayrıldı', t: ts()});
+      await db.ref(roomPath + '/onl/' + myName).remove();
+      if (typRef) await typRef.remove();
+      db.ref('.info/connected').off();
+      db.ref(roomPath + '/msgs').off();
+      db.ref(roomPath + '/typ').off();
+    } catch(e) {}
+  }
+  $i('msglist').innerHTML = '';
+  $i('typing').innerHTML = '';
+  switchScreen('s-login');
+  var btn = $i('enter-btn');
+  btn.disabled = false; btn.textContent = 'Daxil ol →';
+}
+
+/* ── input helpers ── */
+function onKey(e) {
+  if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); doSend(); }
+}
+function onInput(el) {
+  el.style.height = 'auto';
+  el.style.height = Math.min(el.scrollHeight, 110) + 'px';
+  if (!typRef) return;
+  typRef.set(true);
+  clearTimeout(typTimer);
+  typTimer = setTimeout(function(){ typRef.set(false); }, 2000);
+}
+
+</script>
+</body>
+</html>
